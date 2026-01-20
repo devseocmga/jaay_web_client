@@ -23,7 +23,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <FavoritesProvider>
           <RecentlyViewedProvider>
             {children}
-            <Toaster position="top-right" richColors />
+            <Toaster position="bottom-center" richColors />
           </RecentlyViewedProvider>
         </FavoritesProvider>
       </AuthProvider>

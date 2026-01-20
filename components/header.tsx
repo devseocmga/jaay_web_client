@@ -39,9 +39,9 @@ export function Header({ onMenuClick }: HeaderProps) {
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white shadow-sm">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between gap-4">
+    <header className="w-full">
+      <div className="container mx-auto px-3 py-2">
+        <div className="flex h-12 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {/* Sidebar Trigger - avec ErrorBoundary pour gérer l'absence de SidebarProvider */}
             <SafeSidebarTriggerWrapper />
@@ -60,8 +60,8 @@ export function Header({ onMenuClick }: HeaderProps) {
             
           {/* Logo */}
           <Link href="/" className="group flex shrink-0 items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">
-              <ShoppingCart className="h-6 w-6" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">
+              <ShoppingCart className="h-5 w-5" />
             </div>
               <span className="text-xl font-black tracking-tight text-gray-900">
                 JAAY<span className="text-primary">.</span>

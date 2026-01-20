@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -416,17 +421,19 @@ export function AuthDialog({ children, open, onOpenChange, initialView = 'login'
         ) : (
           <form onSubmit={handleVerifyCode} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="auth-code">Code de vérification</Label>
-              <Input
-                id="auth-code"
-                type="text"
-                placeholder="123456"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="h-11 rounded-lg text-center text-2xl tracking-widest"
-                maxLength={6}
-                autoFocus
-              />
+              <Label htmlFor="auth-code" className="text-center block">Code de vérification</Label>
+              <div className="flex justify-center">
+                <InputOTP maxLength={6} value={code} onChange={setCode}>
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
               <p className="text-xs text-muted-foreground text-center">
                 Code envoyé par {loginMode === 'email' ? 'email' : 'SMS'}
               </p>

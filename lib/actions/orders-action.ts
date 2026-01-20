@@ -31,28 +31,68 @@ export interface Order {
   deliveryMode: 'DELIVERY' | 'PICKUP'
 }
 
-// Récupérer les commandes du client connecté
-export async function getCustomerOrders(): Promise<ActionResponse<Order[]>> {
+export interface OrdersPaginationMeta {
+  currentPage: number
+  perPage: number
+  total: number
+  lastPage: number
+  hasMorePages: boolean
+}
+
+export interface OrdersPaginatedResponse {
+  data: Order[]
+  meta: OrdersPaginationMeta
+}
+
+// Récupérer les commandes du client connecté (avec pagination côté serveur)
+export async function getCustomerOrders(params?: {
+  page?: number
+  perPage?: number
+}): Promise<ActionResponse<OrdersPaginatedResponse>> {
   try {
-    const response = await apiRequest<{ success: boolean; data: any[]; message?: string }>('GET', '/mobile/orders', undefined, { requireAuth: true })
+    const queryParams = new URLSearchParams()
+    if (params?.page) queryParams.append('page', params.page.toString())
+    if (params?.perPage) queryParams.append('perPage', params.perPage.toString())
+
+    const endpoint = `/mobile/orders${queryParams.toString() ? `?${queryParams.toString()}` : ''}`
+
+    const response = await apiRequest<any>('GET', endpoint, undefined, { requireAuth: true })
 
     if (response.success && response.data) {
-      // L'API retourne { success: true, data: [...] }
-      // apiRequest retourne { success: true, data: { success: true, data: [...] } }
-      // Donc on doit extraire response.data.data
+      // L'API mobile renvoie maintenant { success, message, data: [...], meta }
+      const raw = response.data as any
+
       let ordersData: any[] = []
-      
-      if (Array.isArray(response.data)) {
-        ordersData = response.data
-      } else if (response.data && typeof response.data === 'object') {
-        const dataObj = response.data as any
-        if ('data' in dataObj && Array.isArray(dataObj.data)) {
-          ordersData = dataObj.data
+      let meta: OrdersPaginationMeta = {
+        currentPage: params?.page || 1,
+        perPage: params?.perPage || 10,
+        total: 0,
+        lastPage: 1,
+        hasMorePages: false,
+      }
+
+      if (Array.isArray(raw)) {
+        // Cas de compatibilité, si jamais l'API renvoie directement un tableau
+        ordersData = raw
+        meta.total = raw.length
+      } else if (raw && typeof raw === 'object') {
+        if (Array.isArray(raw.data)) {
+          ordersData = raw.data
+        } else if (raw.data && Array.isArray(raw.data.data)) {
+          ordersData = raw.data.data
+        }
+
+        if (raw.meta) {
+          meta = {
+            currentPage: Number(raw.meta.currentPage ?? raw.meta.current_page ?? meta.currentPage),
+            perPage: Number(raw.meta.perPage ?? raw.meta.per_page ?? meta.perPage),
+            total: Number(raw.meta.total ?? meta.total),
+            lastPage: Number(raw.meta.lastPage ?? raw.meta.last_page ?? meta.lastPage),
+            hasMorePages: Boolean(raw.meta.hasMorePages ?? raw.meta.has_more_pages ?? raw.meta.hasMore ?? meta.hasMorePages),
+          }
         }
       }
-      
-      console.log('Orders data from API:', ordersData) // Debug
-      
+
       // Mapper les données de l'API vers le format attendu par le frontend
       const mappedOrders: Order[] = ordersData.map((order: any) => ({
         id: order.id,
@@ -76,20 +116,21 @@ export async function getCustomerOrders(): Promise<ActionResponse<Order[]>> {
             name: item.productName || item.product?.name || 'Produit inconnu',
             price: item.price || 0,
             imgUrl: item.productImageUrl || item.product?.imgUrl || null,
-            categoryProduct: item.product?.categoryProduct || undefined
-          }
-        }))
+            categoryProduct: item.product?.categoryProduct || undefined,
+          },
+        })),
       }))
-
-      console.log('Mapped orders:', mappedOrders) // Debug
 
       return {
         success: true,
-        data: mappedOrders
+        data: {
+          data: mappedOrders,
+          meta,
+        },
       }
     }
 
-    console.error('Response error:', response) // Debug
+    console.error('Response error:', response)
     return { success: false, message: response.message || 'Erreur lors de la récupération des commandes' }
   } catch (error: any) {
     console.error('Erreur récupération commandes:', error)

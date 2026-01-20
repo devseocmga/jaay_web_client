@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Header } from './header'
+import { Header } from '@/components/header'
 import { CategorySidebar } from './category-sidebar'
 import { cn } from '@/lib/utils'
 
@@ -19,24 +19,33 @@ export function ModernLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header 
-        onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        sidebarOpen={sidebarOpen}
-      />
-      
-      <div className="flex">
+    <div className="h-screen bg-gray-50 overflow-hidden flex flex-col">
+      {/* Header as Card */}
+      <div className="px-16 pt-2 pb-0">
+        <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <Header 
+            onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+            sidebarOpen={sidebarOpen}
+          />
+        </div>
+      </div>
+      <div className="flex flex-1 min-h-0">
         {showSidebar && (
           <>
             {/* Desktop Sidebar */}
-            <aside className="hidden lg:block w-64 bg-white border-r border-gray-200 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
-              <CategorySidebar />
+            <aside className="hidden lg:block w-72 px-4 pt-6">
+              <div className="sticky top-20 max-h-full overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <CategorySidebar />
+              </div>
             </aside>
             
             {/* Mobile Sidebar Overlay */}
             {sidebarOpen && (
               <div className="lg:hidden fixed inset-0 z-50 bg-black/50" onClick={() => setSidebarOpen(false)}>
-                <aside className="w-64 bg-white h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                <aside
+                  className="w-72 h-full overflow-y-auto bg-transparent"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="p-4 border-b">
                     <button 
                 onClick={() => setSidebarOpen(false)}
@@ -44,16 +53,18 @@ export function ModernLayout({
               >
                       ✕
                     </button>
-            </div>
-                  <CategorySidebar />
-          </aside>
+                  </div>
+                  <div className="m-3 rounded-2xl border border-gray-200 bg-white shadow-sm h-[calc(100%-4rem)] overflow-y-auto">
+                    <CategorySidebar />
+                  </div>
+                </aside>
               </div>
             )}
           </>
         )}
         
         <main className={cn(
-          "flex-1 min-h-screen",
+          "flex-1 min-h-0 overflow-y-auto",
           showSidebar ? "lg:ml-0" : "",
           className
         )}>

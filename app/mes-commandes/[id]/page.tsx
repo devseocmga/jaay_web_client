@@ -62,7 +62,7 @@ export default function OrderDetailPage() {
   if (!user) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <Card>
@@ -86,7 +86,7 @@ export default function OrderDetailPage() {
   if (isLoading) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4 max-w-5xl">
               <div className="animate-pulse space-y-6">
@@ -108,7 +108,7 @@ export default function OrderDetailPage() {
   if (!order) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
         <main className="py-12">
           <div className="container mx-auto px-4">
             <Card>
@@ -135,7 +135,7 @@ export default function OrderDetailPage() {
 
   return (
     <ModernLayout>
-      <div className="min-h-screen bg-gray-50">
+      <div className="h-full bg-gray-50">
         <main className="py-12">
         <div className="container mx-auto px-4 max-w-5xl">
           {/* En-tête avec retour */}

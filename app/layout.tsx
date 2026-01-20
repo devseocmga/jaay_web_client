@@ -13,23 +13,6 @@ export const metadata: Metadata = {
   title: "JAAY",
   description: "Découvrez nos produits de qualité avec livraison rapide",
   generator: "CMGA",
-  icons: {
-    icon: [
-      {
-        url: "/icon-light-32x32.png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/icon-dark-32x32.png",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/icon.svg",
-        type: "image/svg+xml",
-      },
-    ],
-    apple: "/apple-icon.png",
-  },
 }
 
 export default function RootLayout({
@@ -38,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="fr">
-      <body className={`font-sans antialiased`}>
+    <html lang="fr" className="h-full">
+      <body className={`h-full overflow-hidden font-sans antialiased`}>
         <Providers>
           {children}
           <WhatsAppButton />

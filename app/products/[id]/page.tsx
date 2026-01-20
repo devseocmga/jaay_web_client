@@ -2,14 +2,13 @@
 
 import { ModernLayout } from "@/components/modern-layout"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { ShoppingCart, Heart, Star, Truck, Shield, RefreshCcw, Loader2, Plus, Minus } from "lucide-react"
+import { ShoppingCart, Heart, Truck, Shield, RefreshCcw, Loader2, Plus, Minus } from "lucide-react"
 import { useCartStore } from "@/lib/stores/cart-store"
 import { useFavorites } from "@/lib/favorites-context"
 import { useRecentlyViewed } from "@/lib/recently-viewed-context"
 import { SimilarProducts } from "@/components/similar-products"
-import { useState, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import { useParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
@@ -41,17 +40,17 @@ export default function ProductDetailPage() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   })
 
-  // Ajouter au récemment consultés quand le produit est chargé (sans useEffect)
-  useMemo(() => {
+  // Ajouter au récemment consultés quand le produit est chargé
+  useEffect(() => {
     if (product) {
-    addToRecentlyViewed({
-      id: product.id,
-      name: product.name,
-      price: product.price,
+      addToRecentlyViewed({
+        id: product.id,
+        name: product.name,
+        price: product.price,
         image: product.imgUrl || "/placeholder.svg",
         unit: "",
         category: product.categoryProduct?.name || "",
-    })
+      })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id])
@@ -99,7 +98,7 @@ export default function ProductDetailPage() {
   if (!productId) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <div className="text-center">
@@ -118,7 +117,7 @@ export default function ProductDetailPage() {
   if (isLoading) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <div className="flex items-center justify-center min-h-[400px]">
@@ -133,11 +132,10 @@ export default function ProductDetailPage() {
       </ModernLayout>
     )
   }
-
   if (error || !product) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <div className="text-center">
@@ -160,13 +158,13 @@ export default function ProductDetailPage() {
 
   return (
     <ModernLayout>
-      <div className="min-h-screen bg-gray-50">
+      <div className="h-full bg-gray-50">
       <main>
         <div className="py-12">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
               {/* Image */}
-              <div className="relative aspect-square overflow-hidden rounded-2xl border-2 bg-muted">
+              <div className="relative aspect-square overflow-hidden rounded-2xl border-2 bg-muted max-w-md mx-auto lg:mx-0">
                 <img
                   src={imageUrl || `/placeholder.svg?height=800&width=800&query=${encodeURIComponent(product.name)}`}
                   alt={product.name}
@@ -175,7 +173,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Details */}
-              <div className="flex flex-col">
+              <div className="flex flex-col lg:col-span-2">
                 <div className="mb-4">
                   <p className="mb-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">
                     {categoryName}
@@ -222,8 +220,8 @@ export default function ProductDetailPage() {
                     </button>
                   </div>
 
-                  <Button size="lg" className="flex-1 gap-2" onClick={handleAddToCart}>
-                    <ShoppingCart className="h-5 w-5" />
+                  <Button size="default" className="flex-1 gap-2" onClick={handleAddToCart}>
+                    <ShoppingCart className="h-4 w-4" />
                     Ajouter au panier
                   </Button>
                   <Button size="lg" variant="outline" onClick={handleToggleFavorite}>
@@ -260,7 +258,6 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
-
           {product.categoryProductId && (
             <SimilarProducts currentProductId={product.id} categoryId={product.categoryProductId} />
           )}

@@ -16,7 +16,7 @@ export default function FavoritesPage() {
   if (!user) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
         <main className="py-12">
           <div className="container mx-auto px-4">
             <Card>
@@ -36,7 +36,7 @@ export default function FavoritesPage() {
 
   return (
     <ModernLayout>
-      <div className="min-h-screen bg-gray-50">
+      <div className="h-full bg-gray-50">
       <main className="py-12">
         <div className="container mx-auto px-4">
           <h1 className="mb-8 text-3xl font-bold">Mes favoris</h1>

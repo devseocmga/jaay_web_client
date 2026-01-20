@@ -1,16 +1,27 @@
 "use client"
 
+import React from "react"
 import { ModernLayout } from "@/components/modern-layout"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+  PaginationLink,
+  PaginationEllipsis,
+} from "@/components/ui/pagination"
 import { Package, Truck, Clock, CheckCircle, XCircle, ShoppingBag, Eye } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { useQuery } from "@tanstack/react-query"
 import { getCustomerOrders } from "@/lib/actions/orders-action"
 import { formatPriceToXOF, getImageUrl } from "@/lib/helpers"
+import { useRouter, useSearchParams } from "next/navigation"
 
 const statusConfig = {
   pending: {
@@ -42,26 +53,89 @@ const statusConfig = {
 
 export default function OrdersPage() {
   const { user } = useAuth()
+  const router = useRouter()
+  const searchParams = useSearchParams()
 
-  const { data: ordersData, isLoading } = useQuery({
-    queryKey: ["orders", "customer"],
+  const initialPage = Number(searchParams.get("page") || "1")
+  const perPage = 5
+
+  const [currentPage, setCurrentPage] = React.useState(initialPage)
+
+  const {
+    data: ordersResponse,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["orders", "customer", currentPage, perPage],
     queryFn: async () => {
-      const response = await getCustomerOrders()
+      const response = await getCustomerOrders({ page: currentPage, perPage })
       if (!response.success || !response.data) {
-        return []
+        throw new Error(response.message || "Erreur lors de la récupération des commandes")
       }
       return response.data
     },
     enabled: !!user,
     staleTime: 2 * 60 * 1000, // 2 minutes
+    // garder les données précédentes pendant le changement de page
+    placeholderData: (previousData) => previousData,
   })
 
-  const orders = ordersData ?? []
+  const orders = ordersResponse?.data ?? []
+  const meta = ordersResponse?.meta
+
+  // Générer les pages à afficher (style shadcn: 1 ... 3 4 5 ... N)
+  const paginationPages = React.useMemo(() => {
+    if (!meta) return []
+    const total = meta.lastPage || 1
+    const current = meta.currentPage || 1
+
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, i) => i + 1)
+    }
+
+    const pages: (number | "dots")[] = []
+    pages.push(1)
+
+    const start = Math.max(2, current - 1)
+    const end = Math.min(total - 1, current + 1)
+
+    if (start > 2) {
+      pages.push("dots")
+    }
+
+    for (let page = start; page <= end; page++) {
+      pages.push(page)
+    }
+
+    if (end < total - 1) {
+      pages.push("dots")
+    }
+
+    pages.push(total)
+    return pages
+  }, [meta])
+
+  const handlePageChange = (page: number) => {
+    if (!meta) return
+    if (page < 1 || page > meta.lastPage || page === currentPage) return
+
+    setCurrentPage(page)
+
+    const params = new URLSearchParams(searchParams.toString())
+    if (page === 1) {
+      params.delete("page")
+    } else {
+      params.set("page", page.toString())
+    }
+
+    const query = params.toString()
+    router.push(`/mes-commandes${query ? `?${query}` : ""}`)
+  }
 
   if (!user) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <Card>
@@ -84,10 +158,10 @@ export default function OrdersPage() {
 
   return (
     <ModernLayout>
-      <div className="min-h-screen bg-gray-50">
-        <main className="py-12">
+      <div className="h-full bg-gray-50">
+        <main className="py-6">
         <div className="container mx-auto px-4">
-          <div className="mb-8">
+          <div className="mb-2">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Mes commandes</h1>
             <p className="text-gray-600">Retrouvez l'historique de toutes vos commandes</p>
           </div>
@@ -211,6 +285,65 @@ export default function OrdersPage() {
                   </Card>
                 )
               })}
+            </div>
+          )}
+
+          {meta && meta.total > 0 && (
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <p className="text-xs text-muted-foreground">
+                Page {meta.currentPage} sur {meta.lastPage} — {meta.total} commande
+                {meta.total > 1 ? "s" : ""}
+              </p>
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      aria-disabled={meta.currentPage <= 1 || isFetching}
+                      className={meta.currentPage <= 1 || isFetching ? "pointer-events-none opacity-50" : ""}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        handlePageChange(meta.currentPage - 1)
+                      }}
+                    />
+                  </PaginationItem>
+
+                  {paginationPages.map((page, index) =>
+                    page === "dots" ? (
+                      <PaginationItem key={`dots-${index}`}>
+                        <PaginationEllipsis />
+                      </PaginationItem>
+                    ) : (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          href={`?page=${page}`}
+                          isActive={page === meta.currentPage}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            handlePageChange(page as number)
+                          }}
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ),
+                  )}
+
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      aria-disabled={!meta.hasMorePages || isFetching}
+                      className={!meta.hasMorePages || isFetching ? "pointer-events-none opacity-50" : ""}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        if (meta.hasMorePages) {
+                          handlePageChange(meta.currentPage + 1)
+                        }
+                      }}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
             </div>
           )}
         </div>

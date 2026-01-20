@@ -24,7 +24,11 @@ interface ModernProductGridProps {
   title?: string
   usePopular?: boolean
   categoryId?: string
+  subCategoryId?: string
   searchQuery?: string
+  page?: number
+  perPage?: number
+  onPaginationChange?: (meta: { currentPage: number; lastPage: number; total: number; hasMorePages: boolean }) => void
 }
 
 export function ModernProductGrid({ 
@@ -32,40 +36,60 @@ export function ModernProductGrid({
   title = "Nos produits",
   usePopular = false,
   categoryId,
-  searchQuery
+  subCategoryId,
+  searchQuery,
+  page = 1,
+  perPage = 12,
+  onPaginationChange
 }: ModernProductGridProps) {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [sortBy, setSortBy] = useState('popular')
   const { isFavorite, addToFavorites, removeFromFavorites } = useFavorites()
 
   // Récupérer les données dynamiquement
-  const { data: productsData, isLoading } = useQuery({
+  const { data: productsResponse, isLoading } = useQuery({
     queryKey: usePopular 
       ? ["products", "popular"] 
-      : ["products", "all", categoryId, searchQuery, sortBy],
+      : ["products", "all", categoryId, subCategoryId, searchQuery, sortBy, page, perPage],
     queryFn: async () => {
       if (usePopular) {
         const response = await getPopularProducts({ perPage: 6 })
         if (!response.success || !response.data) {
           throw new Error(response.message || "Erreur lors de la récupération des produits populaires")
         }
-        return response.data
+        return { data: response.data, meta: null }
       } else {
         const response = await getProducts({ 
           categoryId,
+          subCategoryId,
           search: searchQuery,
-          perPage: 12 
+          page,
+          perPage
         })
         if (!response.success || !response.data) {
           throw new Error(response.message || "Erreur lors de la récupération des produits")
         }
-        return response.data.data
+        return { data: response.data.data, meta: response.data.meta }
       }
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    placeholderData: (previousData) => previousData,
   })
 
-  const products = productsData ?? []
+  const products = productsResponse?.data ?? []
+  const meta = productsResponse?.meta
+
+  // Notifier le parent des changements de pagination
+  React.useEffect(() => {
+    if (meta && onPaginationChange) {
+      onPaginationChange({
+        currentPage: meta.currentPage,
+        lastPage: meta.lastPage,
+        total: meta.total,
+        hasMorePages: meta.hasMorePages,
+      })
+    }
+  }, [meta, onPaginationChange])
 
   // Loading state
   if (isLoading) {
@@ -109,18 +133,18 @@ export function ModernProductGrid({
   }
 
   return (
-    <div className="space-y-6">
+    <div>
       {/* Header */}
       {showFilters && (
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
+          {/* <div>
             <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
             <p className="text-gray-600 mt-1">{products.length} produits trouvés</p>
-          </div>
+          </div> */}
 
-          <div className="flex items-center gap-3">
+          {/* <div className="flex items-center gap-3"> */}
             {/* Sort Dropdown */}
-            <DropdownMenu>
+            {/* <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="gap-2">
                   <Filter className="h-4 w-4" />
@@ -145,10 +169,10 @@ export function ModernProductGrid({
                   Plus récents
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu> */}
 
             {/* View Mode Toggle */}
-            <div className="flex items-center border rounded-lg p-1">
+            {/* <div className="flex items-center border rounded-lg p-1">
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 size="sm"
@@ -165,8 +189,8 @@ export function ModernProductGrid({
               >
                 <List className="h-4 w-4" />
               </Button>
-            </div>
-          </div>
+            </div> */}
+          {/* </div> */}
         </div>
       )}
 

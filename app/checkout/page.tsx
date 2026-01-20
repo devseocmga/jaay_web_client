@@ -168,7 +168,7 @@ export default function CheckoutPage() {
   if (authLoading) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="h-full bg-gray-50 flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       </ModernLayout>
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
   if (!user) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <Card className="max-w-md mx-auto">
@@ -212,7 +212,7 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <ModernLayout>
-        <div className="min-h-screen bg-gray-50">
+        <div className="h-full bg-gray-50">
           <main className="py-12">
             <div className="container mx-auto px-4">
               <Card className="max-w-md mx-auto">
@@ -236,7 +236,7 @@ export default function CheckoutPage() {
 
   return (
     <ModernLayout>
-      <div className="min-h-screen bg-gray-50">
+      <div className="h-full bg-gray-50">
       <main className="py-12">
         <div className="container mx-auto px-4">
           <h1 className="mb-8 text-3xl font-bold">Finaliser la commande</h1>

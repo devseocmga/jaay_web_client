@@ -50,7 +50,7 @@ export function ProductCard({
   isFavorite,
   onToggleFavorite,
 }: ProductCardProps) {
-  const [quantity, setQuantity] = useState(1)
+  const [quantity, setQuantity] = useState<number | ''>(1)
   const addToCart = useCartStore((state) => state.addToCart)
   const imageUrl = getImageUrl(product.imgUrl)
 
@@ -70,13 +70,56 @@ export function ProductCard({
     : originalPrice
   const finalPrice = discountedPrice
 
+  // Fonction pour formater le nombre avec des espaces
+  const formatQuantity = (value: number | ''): string => {
+    if (value === '') return ''
+    return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  }
+
+  // Fonction pour convertir la valeur formatée en nombre
+  const parseFormattedValue = (val: string): string => {
+    // Retirer tous les espaces pour obtenir le nombre brut
+    return val.replace(/\s/g, '')
+  }
+
   const handleQuantityChange = (val: string) => {
-    let num = parseInt(val) || 1
-    num = Math.max(1, Math.min(9999, num))
+    // Retirer les espaces pour le traitement
+    const cleanVal = parseFormattedValue(val)
+    
+    if (cleanVal === '') {
+      setQuantity('')
+      return
+    }
+    let num = parseInt(cleanVal)
+    if (isNaN(num)) {
+      setQuantity('')
+      return
+    }
+    num = Math.max(1, Math.min(10000, num))
     setQuantity(num)
   }
 
+  const handleDecrement = () => {
+    if (quantity === '') {
+      setQuantity(1)
+      return
+    }
+    setQuantity(Math.max(1, quantity - 1))
+  }
+
+  const handleIncrement = () => {
+    if (quantity === '') {
+      setQuantity(1)
+      return
+    }
+    setQuantity(Math.min(10000, quantity + 1))
+  }
+
   const handleAddToCart = () => {
+    if (quantity === '' || quantity < 1) {
+      toast.error("Veuillez saisir une quantité valide (minimum 1)")
+      return
+    }
     addToCart({
       id: product.id,
       name: product.name,
@@ -188,22 +231,36 @@ export function ProductCard({
         <div className="mt-auto pt-3 border-t border-gray-50 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             {/* Sélecteur de quantité */}
-            <div className="flex items-center h-9 border border-gray-200 rounded-xl overflow-hidden bg-gray-50/50 flex-1">
+            <div className="flex items-center h-9 border border-gray-200 rounded-xl overflow-hidden bg-gray-50/50 flex-[2] min-w-0">
               <button 
-                onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
+                onClick={handleDecrement}
                 className="h-full px-2 hover:bg-gray-100 text-gray-500 transition-colors border-r border-gray-100"
               >
                 <Minus className="h-3 w-3" />
               </button>
                 <Input
-                    type="number"
-                    value={quantity}
-                max={9999}
+                    type="text"
+                    value={formatQuantity(quantity)}
+                    placeholder="Qté"
                     onChange={(e) => handleQuantityChange(e.target.value)}
+                    onBlur={(e) => {
+                      // S'assurer que la valeur est valide quand on quitte le champ
+                      const cleanVal = parseFormattedValue(e.target.value)
+                      if (cleanVal === '') {
+                        setQuantity(1)
+                      } else {
+                        let num = parseInt(cleanVal)
+                        if (isNaN(num) || num < 1) {
+                          setQuantity(1)
+                        } else {
+                          setQuantity(Math.min(10000, num))
+                        }
+                      }
+                    }}
                 className="h-full border-0 bg-transparent text-center text-[12px] font-bold focus-visible:ring-0 p-0 w-full"
               />
               <button 
-                onClick={() => setQuantity(prev => Math.min(9999, prev + 1))}
+                onClick={handleIncrement}
                 className="h-full px-2 hover:bg-gray-100 text-gray-500 transition-colors border-l border-gray-100"
               >
                 <Plus className="h-3 w-3" />
@@ -216,10 +273,9 @@ export function ProductCard({
                 handleAddToCart()
                 }}
               size="sm"
-              className="bg-[#1a2b5a] hover:bg-[#2a3b6a] text-white h-9 px-4 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
+              className="bg-[#1a2b5a] hover:bg-[#2a3b6a] text-white h-9 w-9 p-0 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center shrink-0 group cursor-pointer "
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="font-bold text-[11px]">Ajouter</span>
+              <Plus className="h-4 w-4 transition-transform group-hover:rotate-90 group-active:scale-110 " />
             </Button>
           </div>
         </div>

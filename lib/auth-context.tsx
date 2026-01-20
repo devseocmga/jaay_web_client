@@ -91,14 +91,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ?.split('=')[1]
 
       // Vérifier qu'on a bien un token client (customer) ET que c'est bien un customer
-      // ET que l'email vient bien d'un cookie customer (pas du backoffice)
-      if (email && token && accountType === 'customer') {
+      // ET qu'on a soit un email soit un téléphone (pour les connexions par téléphone)
+      if ((email || phone) && token && accountType === 'customer') {
         setUser({
           id: '1', // Vous pouvez récupérer l'ID depuis l'API si nécessaire
           firstname: firstname ? decodeURIComponent(firstname) : undefined,
           lastname: lastname ? decodeURIComponent(lastname) : undefined,
           name: firstname && lastname ? `${decodeURIComponent(firstname)} ${decodeURIComponent(lastname)}` : undefined,
-          email: decodeURIComponent(email),
+          email: email ? decodeURIComponent(email) : '', // Email peut être vide pour connexion par téléphone
           phone: phone ? decodeURIComponent(phone) : undefined,
           role: 'customer', // Toujours customer pour le web-client
         })
@@ -202,7 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           firstname,
           lastname,
           name,
-          email: result.user.email,
+          email: result.user.email || '', // Email peut être vide pour connexion par téléphone
           phone: result.user.phone,
           role: result.user.role || 'customer',
         }

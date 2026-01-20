@@ -202,35 +202,7 @@ export function CategorySidebar() {
                       <Icon className="h-4 w-4 mr-3 text-gray-500 group-data-[collapsible=icon]:mr-0" />
                       <span className="flex-1 group-data-[collapsible=icon]:hidden">{category.name}</span>
                     </Link>
-                    
-                    {hasSubcategories && (
-                      <button
-                        onClick={() => toggleCategory(category.id.toString())}
-                        className="p-1 hover:bg-gray-100 rounded group-data-[collapsible=icon]:hidden"
-                      >
-                        <ChevronRight 
-                          className={cn(
-                            "h-4 w-4 text-gray-400 transition-transform",
-                            isExpanded && "rotate-90"
-                          )} 
-                        />
-                      </button>
-                    )}
                   </div>
-                  
-                  {hasSubcategories && isExpanded && (
-                    <div className="ml-7 mt-1 space-y-1 group-data-[collapsible=icon]:hidden">
-                      {category.subCategories?.map((subcategory) => (
-                        <Link
-                          key={subcategory.id}
-                          href={`/categories/${category.id}/subcategories/${subcategory.id}`}
-                          className="flex items-center justify-between px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                        >
-                          <span>{subcategory.name}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
                 </div>
               )
             })}
